@@ -7,10 +7,10 @@
 # tags. Dependabot (.github/dependabot.yml) opens a pull request when a pinned action
 # has a new release; this workflow runs on that pull request before it merges.
 #
-# The gates jobs run on Blacksmith runners (ADR 0004), the labels Cavalry's and
-# Brigade's CI use. Blacksmith serves the GitHub Actions cache API from its own backend,
-# so the Rust cache action below works unchanged; the restore lines in a run's log are
-# the proof.
+# The gates jobs run on GitHub's own runners, `ubuntu-24.04` and `macos-15`, which cost
+# nothing on a public repository (ADR 0019, work item 552); no workflow here names a
+# Blacksmith runner, which billed each minute and offered no spending cap. The Rust
+# cache action keeps its cache in GitHub's own store.
 #
 # The job names are stable on purpose: "gates (linux)" and "gates (macos)" are the two
 # checks branch protection on master requires, so renaming a job means updating the
@@ -34,9 +34,11 @@ jobs:
   gates:
     name: gates (${{ matrix.name }})
     runs-on: ${{ matrix.runner }}
-    # Twice the slowest job measured, rounded up to whole minutes (APP-26, 2026-11-03):
-    # over the first 11 runs, gates (linux) took 44 s on average and 60 s at most,
-    # gates (macos) 80 s and 99 s, the cold first run of each inside those. Re-measure
+    # Twice the slowest job measured, rounded up to whole minutes. On GitHub's own runners
+    # (ADR 0019; runs 47367572803 and 47369742058, 2026-12-04, the first cold), gates
+    # (linux) took 116 s and 76 s, gates (macos) 111 s and 89 s: twice 116 s is under
+    # four minutes. On Blacksmith's (APP-26, 2026-11-03) they took 60 s and 99 s at most
+    # over 11 runs. Re-measure
     # with `gh run view <id> --json jobs` when a gate grows; a run that nears this bound
     # is a hung runner or a gate that needs its own look.
     timeout-minutes: 4
@@ -45,9 +47,9 @@ jobs:
       matrix:
         include:
           - name: linux
-            runner: blacksmith-4vcpu-ubuntu-2404
+            runner: ubuntu-24.04
           - name: macos
-            runner: blacksmith-6vcpu-macos-latest
+            runner: macos-15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

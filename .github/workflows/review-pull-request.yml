@@ -52,7 +52,7 @@ concurrency:
 
 jobs:
   review:
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     # Brigade's bound (ADR 0004, Evidence): fifteen reviewer sessions finished inside
     # six minutes, so thirty is more than five times the longest, and Cavalry's first
     # hundred sessions stayed inside it. Re-measure after the first ten Muster sessions
@@ -332,7 +332,7 @@ jobs:
   retry:
     needs: review
     if: needs.review.outputs.reviewed == 'false'
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 5          # two API calls and a dispatch; not a p90, a floor
     permissions:
       actions: write            # `gh workflow run`: the one job-token write that does raise a run

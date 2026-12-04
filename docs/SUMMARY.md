@@ -44,3 +44,4 @@ under `docs/` is listed here; `just lint-docs` fails on one that is not.
 - [0016. Track muster's own work on the Brigade Board, not in Linear](decisions/0016-track-musters-own-work-on-the-brigade-board.md)
 - [0017. Keep writing the GraphQL operations by hand, held to Linear's recorded answers](decisions/0017-keep-writing-the-graphql-operations-by-hand.md)
 - [0018. Correct a fact in an accepted ADR by editing it, never its decision](decisions/0018-correct-a-fact-in-an-accepted-adr-by-editing-it.md)
+- [0019. Run every job on GitHub's own runners, and none on Blacksmith's](decisions/0019-run-every-job-on-githubs-own-runners.md)

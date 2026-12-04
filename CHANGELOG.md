@@ -13,6 +13,10 @@ user-visible change, added in the same commit as the change. The format follows
   The repository's `/work-item-start` skill replaces `/linear-start`; `/linear-read`,
   `/linear-create` and `/linear-done` are removed; `/pr` and `/next-task` work on the
   board. Nothing in the `muster` binary changes.
+- CI runs on GitHub's own runners, `ubuntu-24.04` and `macos-15`, and no longer on
+  Blacksmith's, which billed each minute with no spending cap
+  ([ADR 0019](docs/decisions/0019-run-every-job-on-githubs-own-runners.md)). Nothing
+  in the `muster` binary changes.
 
 ## 0.5.0 - 2026-11-03
 
