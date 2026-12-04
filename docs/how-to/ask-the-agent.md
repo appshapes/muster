@@ -38,10 +38,11 @@ first one. Why the loop is built this way is in ADR 0004
      review of the unchanged head the same way; the label starts one, up to three
      times;
    - with `auto-merge`, an `auto merge` run arms the merge on the approval, and the
-     pull request merges as one squash commit when `gates (linux)` and `gates (macos)`
-     pass. The issue closes.
+     pull request merges as one squash commit when `gates (linux)` passes. The issue
+     closes. The macOS gates run once a week at `master`'s head
+     ([ADR 0020](../decisions/0020-run-the-macos-gates-once-a-week.md)).
 
-   The two `gates` jobs run `just lint`, `just test`, `just docs`, `just lint-docs` and
+   The `gates` job runs `just lint`, `just test`, `just docs`, `just lint-docs` and
    `just quickstart`, the last against the fake Linear. The pull request body still
    carries what CI does not check: the `just smoke` output for a change that claims to
    work against a real workspace, which the agent cannot run because it holds no key, so

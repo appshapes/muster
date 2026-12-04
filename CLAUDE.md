@@ -27,7 +27,7 @@ This file is context, not enforcement. The gates below are the enforcement. If a
 | 2 Agent | `just test` runs every command with stdin closed and stdout a pipe, and asserts valid JSON on every stdout line and the documented exit code. `clippy.toml` disallows `std::io::stdin`. `just lint-commands` fails when `docs/reference/commands.md` differs from `muster schema --format markdown`. |
 | 3 Bounded | Every bound is a named constant in `crates/muster/src/bounds.rs`, listed by `muster schema`, with a test at the bound. |
 | 4 Explainable | Every error is an `ErrorCode` with a hint; a test enumerates the codes and asserts each has its row in `docs/reference/commands.md`. |
-| 5 Defaults | `just quickstart` runs the README's ten-minute path end to end against the fake Linear, in CI on Linux and macOS. Every environment variable muster reads is listed by `muster schema` with its `why_not_default`. |
+| 5 Defaults | `just quickstart` runs the README's ten-minute path end to end against the fake Linear, in CI on Linux for every change and on macOS each week (ADR 0020). Every environment variable muster reads is listed by `muster schema` with its `why_not_default`. |
 | 6 Understandable | `#![deny(missing_docs, rustdoc::broken_intra_doc_links)]` on the crate. `just docs` builds rustdoc and the mdBook with warnings denied, runs every code block and checks links. Reference pages are generated from `muster schema`, never hand-written. `just lint-docs` fails a commit that changes a public item or a command without touching `docs/` or a README. A change to the output shape, an exit code or a key source needs an accepted ADR in `docs/decisions/`. |
 
 ## Commands

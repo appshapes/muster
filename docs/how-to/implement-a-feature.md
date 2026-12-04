@@ -113,8 +113,9 @@ and the administrative ones [ADR 0014](../decisions/0014-build-the-third-slice-a
 
 - `git log --oneline --grep '^272:' origin/master` lists the feature's commits, each
   with the prefix.
-- `gh run list --commit <full sha>` shows the `ci` run green, with `gates (linux)` and
-  `gates (macos)` both passed.
+- `gh run list --commit <full sha>` shows the `ci` run green, with `gates (linux)`
+  passed. The macOS gates run once a week at `master`'s head, not for a commit
+  ([ADR 0020](../decisions/0020-run-the-macos-gates-once-a-week.md)).
 - `just docs`, then open `target/book/index.html`: the new ADR and pages are in the
   book, and `docs/reference/commands.md` shows the command.
 - `brigade work-item show 272` prints `list: Done (done)`, and its last comment

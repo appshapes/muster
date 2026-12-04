@@ -91,8 +91,9 @@ named below, stop and hand it back.
    ```
 
    `auto-merge` goes on at creation: the reviewer's approval of the current head then
-   arms a squash merge that lands when the required checks, `gates (linux)` and
-   `gates (macos)`, pass, with no person in the path (`auto-merge.yml`). Leave it off
+   arms a squash merge that lands when the required check, `gates (linux)`, passes,
+   with no person in the path (`auto-merge.yml`); the macOS gates run once a week
+   (ADR 0020). Leave it off
    only when the user asked to read the pull request first.
 
 7. **Confirm the review started.** Within a minute, `gh run list --workflow "dispatch

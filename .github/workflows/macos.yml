@@ -1,0 +1,33 @@
+# The macOS gates, once a week at master's head, and by hand (ADR 0020).
+#
+# The gates are ci.yml's `gates` job, every step of it, on the macOS runner: this file
+# has no steps of its own and calls that one, so the two operating systems cannot come
+# to run different gates. It is no required check, so a red week is not a red master:
+# find the failing commit among the week's by running the gates on a Mac.
+#
+#   gh workflow run macos.yml                    # at master's head
+#   gh workflow run macos.yml --ref <branch>     # at a branch that holds this file
+#
+# The token reads the repository and nothing else, which is all ci.yml asks for.
+name: macos
+
+on:
+  schedule:
+    # 04:53 UTC each Monday, half an hour after Cavalry's weekly macOS run, so that the
+    # two do not wait on each other for the organization's five macOS runners, and not
+    # on the hour, which is the schedule GitHub delays most.
+    - cron: '53 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# No concurrency group here: ci.yml has one for the runs this file calls, and a group
+# of the same name in both files would have the two wait on each other.
+
+jobs:
+  macos:
+    name: macos
+    uses: ./.github/workflows/ci.yml
+    with:
+      macos: true

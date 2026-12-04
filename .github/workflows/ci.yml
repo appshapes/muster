@@ -1,6 +1,6 @@
-# Continuous integration: the CLAUDE.md gates that exist today, on both operating
-# systems a developer's laptop and an agent's runner use. It runs on every push to
-# master, on every pull request, and by hand.
+# Continuous integration: the CLAUDE.md gates that exist today. It runs on Linux for
+# every push to master, every pull request and by hand, and on macOS once a week,
+# when macos.yml calls it (ADR 0020).
 #
 # Every action is pinned to a full commit SHA with its version in a trailing comment.
 # Tags are mutable: the tj-actions compromise of March 2025 was delivered by moving
@@ -12,9 +12,9 @@
 # Blacksmith runner, which billed each minute and offered no spending cap. The Rust
 # cache action keeps its cache in GitHub's own store.
 #
-# The job names are stable on purpose: "gates (linux)" and "gates (macos)" are the two
-# checks branch protection on master requires, so renaming a job means updating the
-# protection rule in the same change.
+# The job names are stable on purpose: "gates (linux)" is the check branch protection on
+# master requires, so renaming it means updating the protection rule in the same change.
+# "gates (macos)" is the weekly run's job and no required check (ADR 0020).
 name: ci
 
 on:
@@ -22,12 +22,24 @@ on:
     branches: [master]
   pull_request:
   workflow_dispatch:
+  # Called by macos.yml, which asks for the macOS runner. An event of this file's own
+  # has no `inputs.macos`, which reads as false below.
+  workflow_call:
+    inputs:
+      macos:
+        description: "Run the gates job on the macOS runner and not on the Linux one"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
 
+# One group for this file's own runs of a ref, and another for the runs macos.yml calls.
+# In a called workflow `github` is the caller's, so without the first word a week's run
+# at master's head would share the group of master's own runs.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ${{ inputs.macos && 'macos' || 'ci' }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -44,12 +56,9 @@ jobs:
     timeout-minutes: 4
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - name: linux
-            runner: ubuntu-24.04
-          - name: macos
-            runner: macos-15
+      # One runner a run: Linux for every event of this file's own, and macOS when
+      # macos.yml calls it (ADR 0020). The names stay "gates (linux)" and "gates (macos)".
+      matrix: ${{ fromJSON(inputs.macos && '{"include":[{"name":"macos","runner":"macos-15"}]}' || '{"include":[{"name":"linux","runner":"ubuntu-24.04"}]}') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -69,6 +78,6 @@ jobs:
       - run: just test
       - run: just docs
       - run: just lint-docs
-      # The README's ten-minute path, end to end, against the fake Linear, on both
-      # operating systems (CLAUDE.md, gate 5; ADR 0010).
+      # The README's ten-minute path, end to end, against the fake Linear, on Linux for
+      # every change and on macOS each week (CLAUDE.md, gate 5; ADRs 0010 and 0020).
       - run: just quickstart

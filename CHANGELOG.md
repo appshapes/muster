@@ -17,6 +17,9 @@ user-visible change, added in the same commit as the change. The format follows
   Blacksmith's, which billed each minute with no spending cap
   ([ADR 0019](docs/decisions/0019-run-every-job-on-githubs-own-runners.md)). Nothing
   in the `muster` binary changes.
+- The macOS gates run once a week at `master`'s head, and no longer for every push and
+  pull request; `gates (linux)` is the one required check
+  ([ADR 0020](docs/decisions/0020-run-the-macos-gates-once-a-week.md)). Nothing in the `muster` binary changes.
 
 ## 0.5.0 - 2026-11-03
 

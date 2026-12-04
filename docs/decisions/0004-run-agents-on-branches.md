@@ -1,6 +1,6 @@
 # 0004. Run agents on branches, with the owner's token out of every agent's job
 
-- **Status:** Accepted; superseded in part by 0019
+- **Status:** Accepted; superseded in part by 0019, 0020
 - **Date:** 2026-11-02
 - **Invariants affected:** 1, 5, 6
 - **Supersedes:** none
