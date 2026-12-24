@@ -99,11 +99,20 @@ scripts/              the Python gates: lint-docs, lint-workspace, tidy, release
 - Decisions live in `docs/decisions/` as numbered ADRs, immutable once accepted except for a dated correction of fact outside the Decision section (ADR 0018), and superseded by a new one. A decision made in chat, a call or a commit message does not exist until it is an ADR.
 - Every error message names the docs anchor that explains it.
 
+### Scratch
+
+ADR 0021 (`docs/decisions/0021-remove-a-work-items-scratch-when-it-lands.md`), on the owner's word of 2026-12-24.
+
+- Scratch is a work item's working files that are no part of what is committed: notes, logs, screenshots and test output, and a copy of the repository made for the work, with what was built in that copy. It goes in `.ignored/` (gitignored) or the session's scratchpad, the temporary folder outside the checkout that a Claude Code session is given for its own files. A work item's scratch in `.ignored/` is named for its number: `.ignored/<number>/`, or a name that starts with `<number>-` or `<number>.`.
+- Nothing may depend on a path in `.ignored/`, because a new machine starts with it empty. No plan, rule, page, script or code comment sends a reader to a file there, and no script needs one that an earlier run left. A script may write its output there.
+- What has to outlast the work item is moved out before it lands: a check worth running again becomes a test or a script and is committed, and a document a person reads becomes a page under `docs/`, of the kind it is.
+- Landing the work item removes the rest, once nothing of it is still open: each entry by its literal absolute path in an `rm` command of its own (no variable, no wildcard, no `cd` first), a git worktree through `git worktree remove`. A session removes its own scratch and never another running session's. The checkout's own build output (`target/` and the like) is not scratch. `/work-item-start` does this in its step 5.
+
 ## Working rules for agents
 
 - Read `CLAUDE.md`, then the crate's `README.md`, then the current slice's ADR (`docs/decisions/0014-build-the-third-slice-administrative-commands.md`; ADR 0007 and ADR 0013 are the first two slices, done), before the code.
 - Trunk-based by default: developers commit directly to `master`. Bots and agent workflows use branches and pull requests. `master` is green after every commit, so run `just lint`, `just test`, `just docs` and `just lint-docs` before each one; `/commit` does. The commit message is the review record: what changed, which invariant, and the evidence.
-- Muster's own work is tracked as work items on the team's Brigade Board, tagged `muster`, not in Linear (ADR 0016). A Claude Code session working one uses `/work-item-start <number>`; the work item's number prefixes its commits (`272: Track muster's own work on the Brigade Board`). A finished work item is moved to Done, never closed. After a pull request merges, run `just tidy`.
+- Muster's own work is tracked as work items on the team's Brigade Board, tagged `muster`, not in Linear (ADR 0016). A Claude Code session working one uses `/work-item-start <number>`; the work item's number prefixes its commits (`272: Track muster's own work on the Brigade Board`). A finished work item has its scratch removed (Scratch, above) and is moved to Done, never closed. After a pull request merges, run `just tidy`.
 - Concurrent branches collide in the files everyone appends to: `CHANGELOG.md`, `docs/SUMMARY.md`, `docs/glossary.md`, `src/linear/operations.rs` and `tests/support/fake_linear.rs`. Append at the end of the section so both sides can be kept, and resolve a conflict by keeping both sides with `master`'s lines first, in the branch that merges second.
 - Before claiming a command works, run `just test`; before claiming it works against Linear, run `just smoke` and put its output in the commit message.
 - Do not add a dependency without a justification in the commit message and an entry on the allowlist in `crates/muster/Cargo.toml` metadata; `just lint` checks it. The tree is small on purpose (ADR 0002).

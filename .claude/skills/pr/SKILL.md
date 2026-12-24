@@ -167,12 +167,14 @@ gh pr checks <number>
 - **Merged.** `git fetch --quiet origin` and `git log --oneline -1 origin/master` show
   the squash commit with the pull request's title; `gh run list --branch master
   --workflow ci --limit 1` is its CI run, and the pull request is not done until that
-  run is green. Then land it on the work item, once, exactly as step 5 of the
-  `work-item-start` skill says: what the landing comment holds, the move to Done, never
-  a close, and `just tidy`. A session working the work item under that skill is at that
-  step now. A pull request with no work item (its title has no number) has nothing to
-  land on the board; run `just tidy`: it retires the branch locally, with its worktree,
-  and GitHub has already deleted it on origin.
+  run is green. Then clear the work item's scratch, unless more of the work item is
+  still to come, and land it on the work item, once, exactly as steps 5 and 6 of the
+  `work-item-start` skill say: which scratch goes and which stays, what the landing
+  comment holds, the move to Done, never a close, and `just tidy`. A session working the
+  work item under that skill is at its step 5 now. A pull request with no work item
+  (its title has no number) has nothing to land on the board; run `just tidy`: it
+  retires the branch locally, with its worktree, and GitHub has already deleted it on
+  origin.
 
 ## 3. Report
 

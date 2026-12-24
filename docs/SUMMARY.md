@@ -46,3 +46,4 @@ under `docs/` is listed here; `just lint-docs` fails on one that is not.
 - [0018. Correct a fact in an accepted ADR by editing it, never its decision](decisions/0018-correct-a-fact-in-an-accepted-adr-by-editing-it.md)
 - [0019. Run every job on GitHub's own runners, and none on Blacksmith's](decisions/0019-run-every-job-on-githubs-own-runners.md)
 - [0020. Run the macOS gates once a week](decisions/0020-run-the-macos-gates-once-a-week.md)
+- [0021. Remove a work item's scratch when it lands](decisions/0021-remove-a-work-items-scratch-when-it-lands.md)
