@@ -49,12 +49,13 @@ work".
 
 ## Alternatives considered
 
-- **Change the trigger to `pull_request`.** Lost for now: ADR 0005 left that trigger for
-  two reasons, and both stand. A run on it is checked against `master`'s copy of its
-  workflow file and refused when the two differ, and a run that Dependabot's own events
-  raise gets no secrets and a read-only token, so it could not start the reviewer.
-  Whether something else now covers those gaps is left open: this decision only makes
-  the loop start again.
+- **Change the trigger to `pull_request`.** Lost for now: a run that Dependabot's own
+  events raise on `pull_request` gets a read-only token and no secrets, so it could not
+  start the reviewer for Dependabot's pull requests (the workflow's header; ADR 0005,
+  Context). ADR 0005's other gap of that trigger, the exchange's check of the workflow
+  file, belongs to the reviewer, which runs on `workflow_dispatch` and does not change
+  here. Whether something else now covers that gap is left open: this decision only
+  makes the loop start again.
 - **Start each review by hand,** with the call the workflow makes: `gh workflow run
   review-pull-request.yml --ref master -f pr_number=<n> -f head_sha=<sha>`. Lost: every
   pull request, the fixer's pushes and Dependabot's weekly ones included, would need a
