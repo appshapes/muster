@@ -1,6 +1,6 @@
 # 0002. Write muster in Rust, on a blocking HTTP client, with hand-written operations
 
-- **Status:** Accepted; superseded in part by 0021
+- **Status:** Accepted; superseded in part by 0022
 - **Date:** 2026-11-02
 - **Invariants affected:** 2, 3, 5, 6
 - **Supersedes:** none

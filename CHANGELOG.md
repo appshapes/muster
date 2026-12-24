@@ -24,7 +24,7 @@ user-visible change, added in the same commit as the change. The format follows
   `ureq`'s default since `ureq` 3.6.0, and it offers the hybrid post-quantum key
   exchange X25519MLKEM768 to a server that accepts it. A build still needs a Rust
   toolchain and a C compiler, and nothing more on Linux or macOS
-  ([ADR 0021](docs/decisions/0021-take-ureqs-default-crypto-provider-aws-lc-rs.md)).
+  ([ADR 0022](docs/decisions/0022-take-ureqs-default-crypto-provider-aws-lc-rs.md)).
   No command, output field or exit code changes.
 
 ## 0.5.0 - 2026-11-03

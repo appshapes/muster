@@ -1,4 +1,4 @@
-# 0021. Take ureq's default crypto provider, aws-lc-rs, in place of ring
+# 0022. Take ureq's default crypto provider, aws-lc-rs, in place of ring
 
 - **Status:** Accepted
 - **Date:** 2026-12-24
@@ -42,8 +42,10 @@ Muster takes `ureq`'s default: `rustls` on `aws-lc-rs`. `crates/muster/Cargo.tom
 dependencies stay four. `Cargo.lock` adds eight crates. Two of them reach the binary:
 `aws-lc-rs` 1.20.0 and `aws-lc-sys` 0.48.0, which link AWS-LC into it statically.
 Four of them run only while the build script of `aws-lc-sys` builds AWS-LC: `cmake`
-0.1.58, `dunce` 1.0.5, `jobserver` 0.1.35 and `pkg-config` 0.3.34. The last two,
-`getrandom` 0.4.4 and `r-efi` 7.2.0, are compiled for `jobserver` on Windows alone.
+0.1.58, `dunce` 1.0.5, `jobserver` 0.1.35 and `pkg-config` 0.3.34. The last two are
+not compiled for muster's release targets: `getrandom` 0.4.4 is compiled only on
+Windows, for `jobserver`, and `r-efi` 7.2.0 only on UEFI targets built with
+`getrandom_backend = "efi_rng"`, for `getrandom`.
 `ring` stays in `Cargo.lock` as an optional dependency of `rustls-webpki`. Nothing turns
 it on, so it is neither compiled nor linked: the binary has one crypto library, AWS-LC.
 A build of muster needs a Rust toolchain and a C compiler, as it did with `ring`. It
@@ -91,6 +93,8 @@ or macOS.
   FIPS, so AWS-LC is linked statically and the binary needs no system library.
 - `jobserver`'s `Cargo.toml` at its tag `0.1.35`: `getrandom` is a dependency under
   `[target.'cfg(windows)'.dependencies]`.
+- `getrandom`'s `Cargo.toml` at its tag `v0.4.4`: `r-efi` is a dependency only under
+  `[target.'cfg(all(target_os = "uefi", getrandom_backend = "efi_rng"))'.dependencies]`.
 - CI's build log on #39's first head, 02b6a4b (run 49473386043, `gates (linux)`, GitHub's
   `ubuntu-24.04` runner): the release build compiles `aws-lc-sys v0.48.0` and `aws-lc-rs
   v1.20.0`, and compiles no `ring`, `getrandom` or `r-efi`. `just quickstart` then runs
