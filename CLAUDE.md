@@ -101,12 +101,12 @@ scripts/              the Python gates: lint-docs, lint-workspace, tidy, release
 
 ### Scratch
 
-The owner's word of 2026-12-24, work item 593.
+ADR 0021 (`docs/decisions/0021-remove-a-work-items-scratch-when-it-lands.md`), on the owner's word of 2026-12-24.
 
-- Scratch goes in `.ignored/` (gitignored) or the session's scratchpad. A work item's scratch there is named for its number: `.ignored/<number>/`, or a name that starts with `<number>-` or `<number>.`.
+- Scratch is a work item's working files that are no part of what is committed: notes, logs, screenshots and test output, and a copy of the repository made for the work, with what was built in that copy. It goes in `.ignored/` (gitignored) or the session's scratchpad, the temporary folder outside the checkout that a Claude Code session is given for its own files. A work item's scratch in `.ignored/` is named for its number: `.ignored/<number>/`, or a name that starts with `<number>-` or `<number>.`.
 - Nothing may depend on a path in `.ignored/`, because a new machine starts with it empty. No plan, rule, page, script or code comment sends a reader to a file there, and no script needs one that an earlier run left. A script may write its output there.
 - What has to outlast the work item is moved out before it lands: a check worth running again becomes a test or a script and is committed, and a document a person reads becomes a page under `docs/`, of the kind it is.
-- Landing the work item removes the rest, once nothing of it is still open: each entry by its literal absolute path in an `rm` command of its own (no variable, no wildcard, no `cd` first), a git worktree through `git worktree remove`. A session removes its own scratch and never another running session's. Build output (`target/` and the like) is not scratch. `/work-item-start` does this in its step 5.
+- Landing the work item removes the rest, once nothing of it is still open: each entry by its literal absolute path in an `rm` command of its own (no variable, no wildcard, no `cd` first), a git worktree through `git worktree remove`. A session removes its own scratch and never another running session's. The checkout's own build output (`target/` and the like) is not scratch. `/work-item-start` does this in its step 5.
 
 ## Working rules for agents
 
