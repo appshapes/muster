@@ -20,6 +20,8 @@ clap = { version = "4.5", features = ["derive"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 # One blocking request at a time, rustls with bundled roots, no runtime (ADR 0002).
+# The `rustls` feature brings ureq's default crypto provider, aws-lc-rs since ureq 3.6,
+# and ureq has no stable feature for another one (ADR 0022).
 ureq = { version = "3.1", default-features = false, features = ["rustls", "gzip"] }
 
 [lib]
