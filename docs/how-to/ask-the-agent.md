@@ -125,7 +125,9 @@ branch locally; GitHub has already deleted it on origin. After step 4,
   that event for `.github/workflows/dispatch-review.yml`
   ([ADR 0023](../decisions/0023-allow-pull-request-target-for-dispatch-review-by-an-actions-policy.md)).
   The run's page on github.com names the reason; `gh run view <run id>` says only "a
-  workflow file issue". List the repository's policies:
+  workflow file issue". List the repository's policies. A workflow's job token is
+  refused with `403` and "Resource not accessible by integration": that means the token
+  may not read the policies, not that the policy is missing.
 
   ```sh
   gh api -H "X-GitHub-Api-Version: 2026-03-10" repos/<owner>/<repository>/actions/policies
