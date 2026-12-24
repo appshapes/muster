@@ -96,7 +96,17 @@ branch locally; GitHub has already deleted it on origin. After step 4,
   `crates/muster/tests/fixtures/`) is yours: apply it and push, and the push starts the
   review. A fixer run that ended early with some blockers done is not this case: it
   pushed those as commits, its comment says which gates ran on the head it left, and
-  the review of that head lists what is left.
+  the review of that head lists what is left. A run that ends this way in under a
+  minute, with no comment, never started its session. Find it with
+  `gh run list --workflow claude --limit 5` and read it with `gh run view <run id> --log`:
+  its step `Code` says "Workflow validation failed. The workflow file must exist and
+  have identical content to the version on the repository's default branch." The run
+  checked out the merge of the branch into `master` as GitHub had last computed it, and
+  `master`'s copy of `.github/workflows/claude.yml` had changed since, as when a
+  Dependabot bump of the actions merges while the pull request is open (ADR 0005 has
+  the check). Merge `master` into the branch with `git pull --no-edit origin master`,
+  apply the review's blockers yourself, run the gates and push: that is what was done
+  on pull request 41. Whether asking the fixer again is enough was not tried.
 - **No review arrived.** A review lands within about ten minutes of the push. A
   reviewer session that ends without submitting one is run again once, on its own,
   and a comment on the pull request says so. When the review is more than fifteen
@@ -104,6 +114,38 @@ branch locally; GitHub has already deleted it on origin. After step 4,
   pull request number and attempt, and a `failure` is the second miss, with what the
   session did in its job summary. Add the `review` label to the pull request to run
   it again. Pull requests from forks are not reviewed by the agent, only by a person.
+- **No review starts, and `dispatch review` shows a startup failure.** Run
+  `gh run list --workflow "dispatch review" --limit 5 --json databaseId,headBranch,conclusion,createdAt`.
+  The runs whose `headBranch` is the pull request's branch read
+  `"conclusion":"startup_failure"`, and no `review pr` run follows. Find them by the
+  branch: a run that fails at startup has the workflow's name, "dispatch review", as its
+  title, not the pull request's. Adding the `review` label ends the same way. GitHub
+  restricts `pull_request_target`, the workflow's trigger, on public repositories by
+  default. The workflow runs only because an Actions policy of the repository allows
+  that event for `.github/workflows/dispatch-review.yml`
+  ([ADR 0023](../decisions/0023-allow-pull-request-target-for-dispatch-review-by-an-actions-policy.md)).
+  The run's page on github.com names the reason; `gh run view <run id>` says only "a
+  workflow file issue". List the repository's policies. A workflow's job token is
+  refused with `403` and "Resource not accessible by integration": that means the token
+  may not read the policies, not that the policy is missing.
+
+  ```sh
+  gh api -H "X-GitHub-Api-Version: 2026-03-10" repos/<owner>/<repository>/actions/policies
+  ```
+
+  When none is named "Allow pull_request_target for dispatch review", make it again
+  with the command in the header of `.github/workflows/dispatch-review.yml`. That needs
+  a token that may administer the repository. GitHub answers with the new policy and its
+  id. When the policy is there, read it whole, by the id the list gives:
+
+  ```sh
+  gh api -H "X-GitHub-Api-Version: 2026-03-10" repos/<owner>/<repository>/actions/policies/<id>
+  ```
+
+  Its `enforcement` reads `active`, its `workflow_path` includes
+  `.github/workflows/dispatch-review.yml`, and its `allowed_events` name every trigger
+  under the workflow's `on:`. Then add the `review` label to the pull request: the next
+  run of `dispatch review` succeeds and starts the reviewer.
 - **The pull request is approved but not merged.** Either it has no `auto-merge`
   label, or a required check failed. `gh pr checks <number>` shows which.
 - **The pull request conflicts with `master`.** `gh pr view <number>` says
