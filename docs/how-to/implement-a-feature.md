@@ -101,13 +101,15 @@ and the administrative ones [ADR 0014](../decisions/0014-build-the-third-slice-a
      from the author's side; `/pr watch <number>` follows one that is open. The pull
      request's title and body become the commit on `master`.
    - A person after `/commit`, or the person who filed the agent's GitHub issue: when
-     the feature's last commit is on `master` and CI is green on it, comment the commit
+     the feature's last commit is on `master` and CI is green on it, remove the work
+     item's scratch, the working files you kept for it under `.ignored/`: one `rm`
+     command for each, with its full path (`CLAUDE.md`, Scratch). Then comment the commit
      hashes on the work item (`brigade work-item comment 272`, the text on stdin), move
      it to Done (`brigade work-item move 272 done`), and run `just tidy`: it retires
      every branch whose pull request merged, locally and on origin, with its worktree;
      `just tidy <branch>` retires a working branch that never needed a pull request. Do
      not close the work item: closing is the owner's word (ADR 0016). A session under
-     `/work-item-start` does all of this in that skill's step 5, once.
+     `/work-item-start` does all of this in that skill's steps 5 and 6, once.
 
 ## How to verify it worked
 

@@ -101,7 +101,11 @@ named below, stop and hand it back.
    and a minute later `gh run list --workflow "review pr" --limit 3` shows `review pr
    <number>, attempt 1`. The reviewer runs on `master` (ADR 0005), so it is on the
    Actions tab, not among the pull request's checks. Nothing after two minutes:
-   `gh pr edit <number> --add-label review` and look again.
+   `gh pr edit <number> --add-label review` and look again. A run titled `dispatch
+   review`, not with the pull request, whose conclusion reads `startup_failure` is not
+   helped by the label: the repository's Actions policy is missing or changed (ADR
+   0023). `docs/how-to/ask-the-agent.md`, "No review starts, and `dispatch review`
+   shows a startup failure", has what to read and what to run.
 
 ## 2. Watch the pull request
 
@@ -141,6 +145,10 @@ gh pr checks <number>
   (`claude.yml`, `settings.deny`), so a review whose blockers are all there ends its run
   with "Fix session ended without a push landing ... and without a change to the pull
   request body". These are the author's from the first review: apply them, push. A
+  run that ends with those words in under a minute, with no comment, never started its
+  session: `master`'s copy of `claude.yml` changed under the branch, and the how-to's
+  case of that name says what to read and do (`git merge --no-edit origin/master`, the
+  blockers by hand, the gates, push). A
   blocker on the pull request body alone the fixer applies itself with `gh pr edit`,
   and its run asks for the review of the unchanged head; when you edit the body
   yourself, `gh pr edit <number> --body-file <file>` and then `gh pr edit <number>
@@ -150,7 +158,8 @@ gh pr checks <number>
   run whose reviewer session ended without a verdict is retried as `attempt 2` by the
   loop itself; a failed `attempt 2` is the second miss, and `gh pr edit <number>
   --add-label review` starts a third. A head with no `dispatch review` run at all, after
-  a push of yours: the same label.
+  a push of yours: the same label. A `dispatch review` run that reads `startup_failure`
+  is the missing Actions policy of step 7, and the label does not help.
 
 - **`CONFLICTING`.** `master` moved under the branch; GitHub starts no run on a
   conflicting pull request. Step 4, step 2, push.
@@ -167,12 +176,14 @@ gh pr checks <number>
 - **Merged.** `git fetch --quiet origin` and `git log --oneline -1 origin/master` show
   the squash commit with the pull request's title; `gh run list --branch master
   --workflow ci --limit 1` is its CI run, and the pull request is not done until that
-  run is green. Then land it on the work item, once, exactly as step 5 of the
-  `work-item-start` skill says: what the landing comment holds, the move to Done, never
-  a close, and `just tidy`. A session working the work item under that skill is at that
-  step now. A pull request with no work item (its title has no number) has nothing to
-  land on the board; run `just tidy`: it retires the branch locally, with its worktree,
-  and GitHub has already deleted it on origin.
+  run is green. Then clear the work item's scratch, unless more of the work item is
+  still to come, and land it on the work item, once, exactly as steps 5 and 6 of the
+  `work-item-start` skill say: which scratch goes and which stays, what the landing
+  comment holds, the move to Done, never a close, and `just tidy`. A session working the
+  work item under that skill is at its step 5 now. A pull request with no work item
+  (its title has no number) has nothing to land on the board; run `just tidy`: it
+  retires the branch locally, with its worktree, and GitHub has already deleted it on
+  origin.
 
 ## 3. Report
 

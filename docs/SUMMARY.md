@@ -46,4 +46,6 @@ under `docs/` is listed here; `just lint-docs` fails on one that is not.
 - [0018. Correct a fact in an accepted ADR by editing it, never its decision](decisions/0018-correct-a-fact-in-an-accepted-adr-by-editing-it.md)
 - [0019. Run every job on GitHub's own runners, and none on Blacksmith's](decisions/0019-run-every-job-on-githubs-own-runners.md)
 - [0020. Run the macOS gates once a week](decisions/0020-run-the-macos-gates-once-a-week.md)
+- [0021. Remove a work item's scratch when it lands](decisions/0021-remove-a-work-items-scratch-when-it-lands.md)
+- [0023. Allow `pull_request_target` for `dispatch review` alone, by an Actions policy of the repository](decisions/0023-allow-pull-request-target-for-dispatch-review-by-an-actions-policy.md)
 - [0022. Take ureq's default crypto provider, aws-lc-rs, in place of ring](decisions/0022-take-ureqs-default-crypto-provider-aws-lc-rs.md)
